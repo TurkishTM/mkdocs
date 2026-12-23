@@ -786,6 +786,22 @@ class BuildTests(PathAssertionMixin, unittest.TestCase):
 
     @tempdir(
         files={
+            'test/foo.md': '[bar1](bar.md#:~:text=some%20text), [bar2](bar.md#heading1:~:text=some%20text), [bar3](bar.md#headingno:~:text=some%20text), [bar4](bar.md#a:~:b)',
+            'test/bar.md': '## heading1\n\n<h2 id="a:~:b">odd id</h2>',
+        }
+    )
+    @tempdir()
+    def test_anchor_warning_and_text_fragment(self, site_dir, docs_dir):
+        cfg = load_config(docs_dir=docs_dir, site_dir=site_dir, validation={'anchors': 'info'})
+
+        expected_logs = '''
+            INFO:Doc file 'test/foo.md' contains a link 'bar.md#headingno:~:text=some%20text', but the doc 'test/bar.md' does not contain an anchor '#headingno'.
+        '''
+        with self._assert_build_logs(expected_logs):
+            build.build(cfg)
+
+    @tempdir(
+        files={
             'test/foo.md': 'test[^1]\n\n[^1]: footnote1\n[^2]: footnote2',
         }
     )

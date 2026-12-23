@@ -306,6 +306,14 @@ class Page(StructureItem):
             return
         for to_file, links in self.links_to_anchors.items():
             for anchor, original_link in links.items():
+                # A text fragment directive (`#:~:text=...`) is not an anchor, and a link can
+                # combine a real anchor with one (`#section:~:text=...`). Only a `:~:` followed
+                # by a directive is a delimiter, so an id that itself contains `:~:` still matches.
+                before, sep, after = anchor.partition(':~:')
+                if sep and (after == '' or after.startswith(('text=', ':~:'))):
+                    if not before:
+                        continue
+                    anchor = before
                 page = to_file.page
                 if page is None:
                     continue
